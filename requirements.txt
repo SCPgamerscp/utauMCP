@@ -1,0 +1,13 @@
+# MCP サーバー本体
+mcp>=1.0.0
+
+# .ustx (YAML) 読み書き
+pyyaml>=6.0
+
+# OpenUtauプロセス検出・終了
+psutil>=5.9
+
+# 漢字->ひらがな変換 (任意。無くても動くがkanji歌詞の自動変換が無効になる)
+pykakasi>=2.2
+
+# ライブブリッジ(bridge_client.py)はurllib(標準ライブラリ)のみで動作するため追加の依存なし

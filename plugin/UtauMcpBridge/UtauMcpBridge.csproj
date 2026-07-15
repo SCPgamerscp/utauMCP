@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>UtauMcpBridge</AssemblyName>
+    <RootNamespace>UtauMcpBridge</RootNamespace>
+    <!-- Assembly.LoadFile()でロードされる想定。単体で読み込めるよう出力を素直にする -->
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      OpenUtau本体(実行ファイル)と同じ型を使うため、実際にインストールされている
+      バージョン (0.1.565) のタグ付きソースをプロジェクト参照でビルドする。
+      masterブランチはAPIが先行しているため使わないこと(BatchEdit拡張点など
+      未リリース機能があり、型は一致してもリフレクションで見つからない/動作しない)。
+      Private=false: OpenUtau.Core.dllは出力にコピーしない
+      (実行時はOpenUtau本体プロセス内に既に読み込まれているものを使う)。
+    -->
+    <ProjectReference Include="C:\Users\ecrea\Downloads\OpenUtau-0.1.565\OpenUtau.Core\OpenUtau.Core.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+</Project>

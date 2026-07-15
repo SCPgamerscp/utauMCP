@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "utauMCP": {
+      "command": "C:\\Users\\ecrea\\OneDrive\\デスクトップ\\utauプラグイン\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\ecrea\\OneDrive\\デスクトップ\\utauプラグイン\\server.py"
+      ]
+    }
+  }
+}
