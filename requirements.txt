@@ -1,5 +1,5 @@
-# MCP サーバー本体
-mcp>=1.0.0
+# MCP サーバー本体 (server.py は v1 の FastMCP API を使用するため <2 で固定)
+mcp>=1.0.0,<2.0
 
 # .ustx (YAML) 読み書き
 pyyaml>=6.0
