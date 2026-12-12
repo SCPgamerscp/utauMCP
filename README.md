@@ -54,18 +54,22 @@ OpenUtauの「Plugins」フォルダに .dll を1つ置くと、OpenUtau起動�
 
 ### ビルド方法
 
-OpenUtau本体と型を一致させるため、**実際にインストールされているバージョンの
-タグ付きソース**でビルドする(masterブランチは先行開発中のAPIを含み、
-型が一致してもリフレクションで検出されない/動作しないことがあるため使わない)。
+実際にインストールされているOpenUtau本体の `OpenUtau.Core.dll` を参照してビルドする
+(型を一致させるため。ソースからのProjectReferenceは不要)。
+参照先ディレクトリは `OpenUtauDir` プロパティで指定し、OSごとの標準インストール場所がデフォルトになる。
+ターゲットフレームワークは参照するOpenUtauのものに合わせる
+(0.1.576はnet10.0。旧バージョンは `-p:UtauTargetFramework=net8.0` のように上書き)。
 
-```powershell
-git clone --branch <実際のバージョンタグ, 例: 0.1.565> https://github.com/stakira/OpenUtau.git
-# UtauMcpBridge.csproj の <ProjectReference> パスをそこに合わせて書き換える
-cd plugin/UtauMcpBridge
-dotnet build
-# 出力された UtauMcpBridge.dll を OpenUtauのPluginsフォルダにコピー
-# (例: %USERPROFILE%\Documents\OpenUtau\Plugins\ または OneDriveのドキュメント配下)
+```sh
+dotnet build plugin/UtauMcpBridge -c Release
+# ポータブル版など標準場所にない場合は -p:OpenUtauDir=<OpenUtau.Core.dllのあるディレクトリ> を付ける
 ```
+
+出力された `UtauMcpBridge.dll` をOpenUtauのPluginsフォルダにコピーする。
+
+- Linux: `~/.local/share/OpenUtau/Plugins/`
+- Windows: `%USERPROFILE%\Documents\OpenUtau\Plugins\` (OneDriveのドキュメント配下の場合もある)
+- macOS: `~/Library/OpenUtau/Plugins/`
 
 バージョン確認方法: OpenUtauの `ヘルプ` メニューやログファイル
 (`Logs/logYYYYMMDD.txt` 冒頭の `OpenUtau vX.X.X.X`)で確認できる。

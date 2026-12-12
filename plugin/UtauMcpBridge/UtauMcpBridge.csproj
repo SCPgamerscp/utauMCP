@@ -1,27 +1,52 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <!--
+      Must match the target framework of the OpenUtau build referenced below
+      (OpenUtau 0.1.576 uses net10.0). Override for older builds, e.g.:
+        dotnet build -p:UtauTargetFramework=net8.0
+    -->
+    <TargetFramework Condition="'$(UtauTargetFramework)' == ''">net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>UtauMcpBridge</AssemblyName>
     <RootNamespace>UtauMcpBridge</RootNamespace>
-    <!-- Assembly.LoadFile()でロードされる想定。単体で読み込めるよう出力を素直にする -->
+    <!-- Loaded via Assembly.LoadFile(); keep the output plain. -->
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <!--
+    Directory containing OpenUtau.Core.dll of the OpenUtau installation to
+    build against. Defaults to the standard install location per OS; override
+    with -p:OpenUtauDir=<path> (portable installs, AppImage extraction, ...).
+    Building against the installed DLL (instead of a source ProjectReference)
+    guarantees the types match the running OpenUtau exactly, on any OS.
+  -->
+  <PropertyGroup>
+    <OpenUtauDir Condition="'$(OpenUtauDir)' == '' and '$([MSBuild]::IsOSPlatform(&quot;Linux&quot;))' == 'true'">/opt/openutau</OpenUtauDir>
+    <OpenUtauDir Condition="'$(OpenUtauDir)' == '' and '$([MSBuild]::IsOSPlatform(&quot;Windows&quot;))' == 'true'">$(ProgramFiles)\OpenUtau</OpenUtauDir>
+    <OpenUtauDir Condition="'$(OpenUtauDir)' == '' and '$([MSBuild]::IsOSPlatform(&quot;OSX&quot;))' == 'true'">/Applications/OpenUtau.app/Contents/MacOS</OpenUtauDir>
   </PropertyGroup>
 
   <ItemGroup>
     <!--
-      OpenUtau本体(実行ファイル)と同じ型を使うため、実際にインストールされている
-      バージョン (0.1.565) のタグ付きソースをプロジェクト参照でビルドする。
-      masterブランチはAPIが先行しているため使わないこと(BatchEdit拡張点など
-      未リリース機能があり、型は一致してもリフレクションで見つからない/動作しない)。
-      Private=false: OpenUtau.Core.dllは出力にコピーしない
-      (実行時はOpenUtau本体プロセス内に既に読み込まれているものを使う)。
+      Private=false: OpenUtau.Core.dll / Serilog.dll are not copied to the
+      output. At runtime OpenUtau has them loaded already, and the plugin
+      must use those exact assemblies (type identity).
     -->
-    <ProjectReference Include="C:\Users\ecrea\Downloads\OpenUtau-0.1.565\OpenUtau.Core\OpenUtau.Core.csproj">
+    <Reference Include="OpenUtau.Core">
+      <HintPath>$(OpenUtauDir)/OpenUtau.Core.dll</HintPath>
       <Private>false</Private>
-    </ProjectReference>
+    </Reference>
+    <Reference Include="Serilog">
+      <HintPath>$(OpenUtauDir)/Serilog.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
+
+  <Target Name="CheckOpenUtauDir" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(OpenUtauDir)/OpenUtau.Core.dll')"
+           Text="OpenUtau.Core.dll not found under '$(OpenUtauDir)'. Pass -p:OpenUtauDir=&lt;dir containing OpenUtau.Core.dll&gt; for your OpenUtau installation (must match UtauTargetFramework=$(TargetFramework))." />
+  </Target>
 
 </Project>
